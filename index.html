@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pendaftaran Lomba - Festival gunungtinggi 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --gold: #FACC15; --red: #DC2626; --dark: #0A0A0A; }
+  body { font-family: 'Montserrat', sans-serif; background: var(--dark); color: #E8E8E8; }
+.font-serif { font-family: 'Cormorant Garamond', serif; }
+.text-gold { color: var(--gold); }
+.bg-gold { background: var(--gold); }
+.border-gold { border-color: var(--gold); }
+
+  /* BACKGROUND RAME */
+.bg-fire {
+    background: radial-gradient(circle at 20% 20%, rgba(220, 38, 38, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(250, 204, 21, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(220, 38, 38, 0.08) 0%, transparent 70%),
+                #0A0A0A;
+    animation: fireMove 10s ease-in-out infinite;
+  }
+  @keyframes fireMove { 0%, 100% { background-position: 0% 0%, 100% 100%, 50% 50%; } 50% { background-position: 100% 100%, 0% 0%, 50% 50%; } }
+
+  /* GLASS PREMIUM */
+.glass-premium { 
+    background: rgba(15, 10, 10, 0.85); 
+    border: 1px solid rgba(250, 204, 21, 0.3); 
+    backdrop-filter: blur(25px);
+    box-shadow: 0 20px 60px rgba(250, 204, 21, 0.1), inset 0 1px 0 rgba(250, 204, 21, 0.2);
+  }
+
+  /* CARD LOMBA HOVER */
+.card-lomba { 
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+.card-lomba::before {
+    content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.1), transparent);
+    transition: left 0.6s;
+  }
+.card-lomba:hover::before { left: 100%; }
+.card-lomba:hover { 
+    transform: translateY(-8px) scale(1.02); 
+    box-shadow: 0 25px 80px rgba(250, 204, 21, 0.25);
+    border-color: var(--gold);
+  }
+
+  /* ANIMASI MASUK */
+.fade-up { opacity: 0; transform: translateY(40px); transition: all 1s; }
+.fade-up.show { opacity: 1; transform: translateY(0); }
+
+  /* BADGE RAME */
+.badge-live {
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+  /* SCROLL BAR GOLD */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #0A0A0A; }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+
+  /* INPUT PREMIUM */
+.input-premium {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(250, 204, 21, 0.2);
+    transition: all 0.3s;
+  }
+.input-premium:focus {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(250, 204, 21, 0.2);
+    outline: none;
+  }
+
+  /* MODAL QR */
+  #qrModal {
+    position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,0.95);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  #qrModal.active { display: flex; }
+
+  /* COUNTER ANIMASI */
+.counter { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body class="bg-fire">
+
+<!-- HEADER RAME -->
+<header class="sticky top-0 z-50 glass-premium border-b border-gold/30">
+  <div class="max-w-7xl mx-auto px-6 py-4">
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="font-serif text-3xl text-gold tracking-wider">FESTIVAL AREMA 2026</h1>
+        <p class="text-xs text-gray-400 tracking-[0.3em]">OFFICIAL REGISTRATION</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="badge-live flex items-center gap-2 bg-red-600 px-3 py-1 rounded-full text-xs font-bold">
+          <i class="fas fa-circle text-[8px]"></i> LIVE
+        </div>
+        <div class="text-right hidden md:block">
+          <p class="text-xs text-gray-400">Total Pendaftar</p>
+          <p id="totalPendaftar" class="text-2xl font-bold text-gold counter">1,247</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="py-20 px-6 text-center relative overflow-hidden">
+  <div class="absolute inset-0 opacity-20">
+    <div class="absolute top-10 left-10 text-9xl">🏆</div>
+    <div class="absolute bottom-10 right-10 text-9xl">🎯</div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[200px] opacity-5">⚡</div>
+  </div>
+  <div class="max-w-4xl mx-auto relative z-10">
+    <div class="inline-block bg-gold/20 border border-gold/50 px-6 py-2 rounded-full mb-6 fade-up">
+      <p class="text-gold text-sm font-bold tracking-widest">REGISTRATION OPEN</p>
+    </div>
+    <h2 class="font-serif text-6xl md:text-8xl text-white mb-6 fade-up leading-tight">
+      DAFTAR <span class="text-gold">SEKARANG</span>
+    </h2>
+    <p class="text-gray-300 text-lg mb-8 fade-up">Pilih cabang lomba favoritmu & dapatkan QR Code pendaftaran instant</p>
+    <div class="flex justify-center gap-6 text-center fade-up">
+      <div class="glass-premium px-6 py-4 rounded-2xl">
+        <p class="text-3xl font-bold text-gold counter">12</p>
+        <p class="text-xs text-gray-400">Cabang Lomba</p>
+      </div>
+      <div class="glass-premium px-6 py-4 rounded-2xl">
+        <p class="text-3xl font-bold text-gold counter">50JT</p>
+        <p class="text-xs text-gray-400">Total Hadiah</p>
+      </div>
+      <div class="glass-premium px-6 py-4 rounded-2xl">
+        <p class="text-3xl font-bold text-gold counter">3</p>
+        <p class="text-xs text-gray-400">Hari Lagi</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CABANG LOMBA -->
+<section class="py-16 px-6">
+  <div class="max-w-7xl mx-auto">
+    <h3 class="font-serif text-5xl text-gold text-center mb-4 fade-up">Pilih Cabang Lomba</h3>
+    <p class="text-center text-gray-400 mb-12 fade-up">Klik untuk daftar & dapatkan QR Code</p>
+    
+    <div id="lombaGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- LOMBA AKAN DI-RENDER JS -->
+    </div>
+  </div>
+</section>
+
+<!-- FORM PENDAFTARAN -->
+<section id="formSection" class="py-16 px-6 hidden">
+  <div class="max-w-2xl mx-auto">
+    <div class="glass-premium rounded-3xl p-8 md:p-12">
+      <div class="text-center mb-8">
+        <div class="text-5xl mb-4" id="lombaIcon">🏆</div>
+        <h3 class="font-serif text-4xl text-gold mb-2" id="lombaNama">Nama Lomba</h3>
+        <p class="text-gray-400 text-sm" id="lombaDesc">Deskripsi lomba</p>
+      </div>
+
+      <form id="daftarForm" onsubmit="submitForm(event)">
+        <div class="space-y-5">
+          <div>
+            <label class="text-sm text-gray-400 mb-2 block">Nama Lengkap *</label>
+            <input type="text" id="nama" required class="w-full input-premium px-4 py-3 rounded-xl text-white" placeholder="Masukkan nama lengkap">
+          </div>
+          <div class="grid md:grid-cols-2 gap-5">
+            <div>
+              <label class="text-sm text-gray-400 mb-2 block">No. WhatsApp *</label>
+              <input type="tel" id="wa" required class="w-full input-premium px-4 py-3 rounded-xl text-white" placeholder="08xxx">
+            </div>
+            <div>
+              <label class="text-sm text-gray-400 mb-2 block">Umur *</label>
+              <input type="number" id="umur" required class="w-full input-premium px-4 py-3 rounded-xl text-white" placeholder="18">
+            </div>
+          </div>
+          <div>
+            <label class="text-sm text-gray-400 mb-2 block">Alamat *</label>
+            <input type="text" id="alamat" required class="w-full input-premium px-4 py-3 rounded-xl text-white" placeholder="Balikpapan">
+          </div>
+          <div>
+            <label class="text-sm text-gray-400 mb-2 block">Kategori *</label>
+            <select id="kategori" required class="w-full input-premium px-4 py-3 rounded-xl text-white">
+              <option value="">Pilih Kategori</option>
+              <option value="Umum">Umum</option>
+              <option value="Pelajar">Pelajar</option>
+              <option value="Mahasiswa">Mahasiswa</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full mt-8 bg-gradient-to-r from-red-700 to-red-900 py-4 rounded-xl font-bold text-white text-lg hover:scale-105 transition-transform">
+          <i class="fas fa-qrcode mr-2"></i>DAFTAR & DAPATKAN QR CODE
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL QR -->
+<div id="qrModal" onclick="closeQR()">
+  <div class="glass-premium rounded-3xl p-8 max-w-md w-full text-center border-gold mx-4" onclick="event.stopPropagation()">
+    <div class="text-5xl mb-4">✅</div>
+    <h3 class="font-serif text-3xl text-gold mb-2">Pendaftaran Berhasil!</h3>
+    <p class="text-sm text-gray-400 mb-6">Simpan QR Code ini untuk registrasi ulang</p>
+    
+    <div id="qrcode" class="bg-white p-6 rounded-2xl mx-auto w-fit mb-6"></div>
+    
+    <div class="bg-black/30 rounded-xl p-4 mb-6 text-left text-sm">
+      <p class="text-gray-400 mb-1">ID Pendaftaran:</p>
+      <p class="text-gold font-bold" id="idDaftar">ARMA-2026-XXX</p>
+      <p class="text-gray-400 mb-1 mt-3">Nama:</p>
+      <p class="text-white" id="namaQR">-</p>
+      <p class="text-gray-400 mb-1 mt-3">Lomba:</p>
+      <p class="text-white" id="lombaQR">-</p>
+    </div>
+
+    <button onclick="downloadQR()" class="w-full bg-gold text-black py-3 rounded-xl font-bold mb-3">
+      <i class="fas fa-download mr-2"></i>DOWNLOAD QR CODE
+    </button>
+    <button onclick="kirimWA()" class="w-full bg-green-600 text-white py-3 rounded-xl font-bold mb-3">
+      <i class="fab fa-whatsapp mr-2"></i>KIRIM KE WHATSAPP
+    </button>
+    <button onclick="closeQR()" class="text-gray-400 text-sm">Tutup</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="border-t border-gold/20 py-12 px-6 text-center">
+  <div class="font-serif text-3xl text-gold mb-3">FESTIVAL AREMA 2026</div>
+  <p class="text-gray-500 text-sm mb-6">Jl. Soekarno Hatta Km 6 No. 40, Balikpapan</p>
+  <div class="flex justify-center gap-6 text-2xl">
+    <a href="https://wa.me/6285753308578" class="text-gray-400 hover:text-gold"><i class="fab fa-whatsapp"></i></a>
+    <a href="#" class="text-gray-400 hover:text-gold"><i class="fab fa-instagram"></i></a>
+    <a href="#" class="text-gray-400 hover:text-gold"><i class="fab fa-tiktok"></i></a>
+  </div>
+</footer>
+
+<script>
+const LOMBA_DATA = [
+  { id: 1, nama: "Futsal Putra", icon: "⚽", desc: "Tim 5v5 + 3 cadangan", hadiah: "5.000.000", peserta: 24, kuota: 32 },
+  { id: 2, nama: "Mobile Legends", icon: "🎮", desc: "Tim 5v5 tournament", hadiah: "3.000.000", peserta: 18, kuota: 24 },
+  { id: 3, nama: "Lomba Karaoke", icon: "🎤", desc: "Solo vocal battle", hadiah: "2.000.000", peserta: 45, kuota: 50 },
+  { id: 4, nama: "Fashion Show", icon: "👗", desc: "Busana tradisional modern", hadiah: "4.000.000", peserta: 12, kuota: 20 },
+  { id: 5, nama: "Makan Kerupuk", icon: "🍘", desc: "Classic competition", hadiah: "500.000", peserta: 67, kuota: 100 },
+  { id: 6, nama: "Tarung Sarung", icon: "🥊", desc: "1v1 tradisional", hadiah: "1.500.000", peserta: 28, kuota: 32 },
+  { id: 7, nama: "Lomba Mewarnai", icon: "🎨", desc: "Anak SD kelas 1-3", hadiah: "1.000.000", peserta: 89, kuota: 100 },
+  { id: 8, nama: "Catur Kilat", icon: "♟️", desc: "5 menit per pemain", hadiah: "2.500.000", peserta: 31, kuota: 40 },
+  { id: 9, nama: "Stand Up Comedy", icon: "🎭", desc: "Open mic 5 menit", hadiah: "3.500.000", peserta: 22, kuota: 30 },
+  { id: 10, nama: "Dance Cover", icon: "💃", desc: "Grup atau solo", hadiah: "4.500.000", peserta: 15, kuota: 20 },
+  { id: 11, nama: "Lomba Adzan", icon: "🕌", desc: "Usia 10-17 tahun", hadiah: "2.000.000", peserta: 34, kuota: 50 },
+  { id: 12, nama: "Tarik Tambang", icon: "💪", desc: "Tim 8 orang", hadiah: "3.000.000", peserta: 9, kuota: 16 }
+];
+
+let selectedLomba = null;
+let totalPendaftar = 1247;
+
+// RENDER LOMBA
+function renderLomba() {
+  document.getElementById('lombaGrid').innerHTML = LOMBA_DATA.map(l => `
+    <div class="card-lomba glass-premium rounded-2xl p-6 cursor-pointer fade-up" onclick="pilihLomba(${l.id})">
+      <div class="flex items-start justify-between mb-4">
+        <div class="text-5xl">${l.icon}</div>
+        <div class="bg-gold/20 border border-gold/50 px-3 py-1 rounded-full text-xs font-bold text-gold">
+          ${l.peserta}/${l.kuota}
+        </div>
+      </div>
+      <h4 class="font-serif text-2xl text-gold mb-2">${l.nama}</h4>
+      <p class="text-sm text-gray-400 mb-4">${l.desc}</p>
+      <div class="flex justify-between items-center">
+        <div>
+          <p class="text-xs text-gray-500">Total Hadiah</p>
+          <p class="text-xl font-bold text-gold">Rp ${l.hadiah}</p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs text-gray-500">Sisa Kuota</p>
+          <p class="text-lg font-bold text-green-400">${l.kuota - l.peserta}</p>
+        </div>
+      </div>
+      <div class="mt-4 h-2 bg-black/30 rounded-full overflow-hidden">
+        <div class="h-full bg-gradient-to-r from-red-600 to-gold" style="width: ${(l.peserta/l.kuota)*100}%"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// PILIH LOMBA
+function pilihLomba(id) {
+  selectedLomba = LOMBA_DATA.find(l => l.id === id);
+  document.getElementById('lombaIcon').textContent = selectedLomba.icon;
+  document.getElementById('lombaNama').textContent = selectedLomba.nama;
+  document.getElementById('lombaDesc').textContent = selectedLomba.desc;
+  document.getElementById('formSection').classList.remove('hidden');
+  document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+// SUBMIT FORM
+function submitForm(e) {
+  e.preventDefault();
+  const nama = document.getElementById('nama').value;
+  const wa = document.getElementById('wa').value;
+  const umur = document.getElementById('umur').value;
+  const alamat = document.getElementById('alamat').value;
+  const kategori = document.getElementById('kategori').value;
+  
+  const idDaftar = `ARMA-2026-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
+  const dataQR = JSON.stringify({ id: idDaftar, nama, lomba: selectedLomba.nama, wa });
+  
+  // GENERATE QR
+  document.getElementById('qrcode').innerHTML = '';
+  new QRCode(document.getElementById('qrcode'), {
+    text: dataQR,
+    width: 200,
+    height: 200,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+  });
+  
+  document.getElementById('idDaftar').textContent = idDaftar;
+  document.getElementById('namaQR').textContent = nama;
+  document.getElementById('lombaQR').textContent = selectedLomba.nama;
+  
+  // UPDATE COUNTER
+  totalPendaftar++;
+  document.getElementById('totalPendaftar').textContent = totalPendaftar.toLocaleString('id-ID');
+  selectedLomba.peserta++;
+  renderLomba();
+  
+  document.getElementById('qrModal').classList.add('active');
+  document.getElementById('daftarForm').reset();
+}
+
+// DOWNLOAD QR
+function downloadQR() {
+  const canvas = document.querySelector('#qrcode canvas');
+  const link = document.createElement('a');
+  link.download = `QR-${document.getElementById('idDaftar').textContent}.png`;
+  link.href = canvas.toDataURL();
+  link.click();
+}
+
+// KIRIM WA
+function kirimWA() {
+  const id = document.getElementById('idDaftar').textContent;
+  const nama = document.getElementById('namaQR').textContent;
+  const lomba = document.getElementById('lombaQR').textContent;
+  const text = `*PENDAFTARAN BERHASIL*%0A%0AID: ${id}%0ANama: ${nama}%0ALomba: ${lomba}%0A%0ASilakan simpan QR Code untuk registrasi ulang di lokasi.%0A%0AFestival Arema 2026`;
+  window.open(`https://wa.me/6285753308578?text=${text}`, '_blank');
+}
+
+function closeQR() {
+  document.getElementById('qrModal').classList.remove('active');
+  document.getElementById('formSection').classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// SCROLL ANIMATION
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('show'); });
+}, { threshold: 0.1 });
+
+// INIT
+document.addEventListener('DOMContentLoaded', () => {
+  renderLomba();
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+});
+</script>
+
+</body>
+</html>
